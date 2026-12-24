@@ -1533,6 +1533,7 @@ function header44(t,s,allowed){
  return `<div class="select44"><select id="chooseScript" class="grow" aria-label="切换脚本">${opt(allowed.map(x=>[x.id,x.t]),t.id)}</select><select id="setStage" aria-label="内容进度">${opt(phases4.slice(1),statusOf(t)==='待确定'?'已选定':statusOf(t))}</select></div>
  <div class="spread"><div class="ktabs">${bt('完整脚本','pane44:0',!shotView44?'on':'')+bt('逐镜拆解','pane44:1',shotView44?'on':'')}</div><div class="group">${bt('复制拍摄稿','copyScript','tiny')}${bt('复制全文','copy44:'+t.id,'primary')}</div></div>
  <div class="spread lenline"><div class="group"><span class="lenmeter">口播 ${m.chars} 字 / 建议 ${m.target} 字</span>${tag(m.label,m.tone)}<small>${s.shots.length} 镜 · 合计 ${s.shots.reduce((a,r)=>a+Number(r[0]||0),0)} 秒 · 计划 ${b.secs||'—'} 秒</small></div><div class="group">${s.shots.length>=6?tag('完整 '+s.shots.length+' 镜','ok'):tag('精简 '+s.shots.length+' 镜','amber')}${bt(s.shots.length>=6?'按当前时长重排':'升级完整版','upgrade52','tiny ghost','star')}${t.alt52?bt('回到精简版','restore52','tiny ghost'):''}</div></div>
+ ${s.shots.length<6?`<div class="note">当前还是 V4 的 ${s.shots.length} 镜精简稿。点右上「升级完整版」用当前资料重排完整稿，原稿会保留，可随时切回。</div>`:''}
  <div id="gen44" aria-live="polite"></div>
  <div id="whole44" ${shotView44?'hidden':''}><article class="paper44">
  <div class="spread"><span>${esc(p.name)}　/　${esc(b.platform||'抖音')}　·　${s.shots.reduce((a,r)=>a+Number(r[0]||0),0)} 秒　·　${s.shots.length} 镜</span>${tag(t.ai44?'AI 已精写首尾':t.origin==='策划初稿'?'策划初稿':'已保存',t.ai44?'ok':'')}</div>
