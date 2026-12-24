@@ -1181,7 +1181,7 @@ function normalizeState5(st){
 function shotsFull5(rows){return (rows||[]).map((r,i)=>`<div class="clip42"><small>镜 ${i+1} · ${esc(r[0])} 秒 · ${esc(r[4]||'')}</small><div><b>${esc(r[2])}</b><p>画面　${esc(r[1])}</p><small>景别/机位/道具　${esc(r[5]||'')}</small><small>字幕　${esc(r[3])}</small></div></div>`).join('')}
 function previewTopic5(o){
  let pid=typeof active43!=='undefined'&&active43?.n?(active43.n.k===L[2]?active43.n.id:active43.n.id):'';
- return {id:'preview5',t:o.title,k:'选题',up:[pid,o.link].filter(Boolean),brief:{platform:'抖音',secs:'30',who:o.who,when:o.when,hook:o.title,claim:o.shots[1][2]+' '+o.shots[2][2],proof:o.shots[1][1],call:o.shots[3][2]},angle44:o.angle,cat:o.cat,style:'自主原创',why:o.reason,signal43:o.why,plan43:o.plan43,check42:o.check};
+ return {id:'preview5',t:o.title,k:'选题',up:[pid,o.link].filter(Boolean),brief:{platform:'抖音',secs:'30',who:o.who,when:o.when,hook:o.title,claim:o.shots[1][2],proof:o.shots[1][1],call:o.shots[3][2]},angle44:o.angle,cat:o.cat,style:'自主原创',why:o.reason,signal43:o.why,plan43:o.plan43,check42:o.check};
 }
 function oneClick5(){
  if(typeof cards42!=='undefined'&&cards42.length)return createScript44(0);
