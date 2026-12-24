@@ -84,7 +84,7 @@ $('ed').oncancel=e=>{e.preventDefault();close()};$('body').oninput=()=>edited=tr
 function badge(){if($('status'))$('status').textContent=failed?'未保存，请备份':writing?'保存中…':'已存本机'}
 function persist(){state.active=p.id;if(!db){failed=true;badge();return}writing++;badge();let end=bad=>{writing--;failed=bad;badge();if(bad)say('浏览器存储失败，请立即导出备份')};try{let tx=db.transaction('s','readwrite');tx.oncomplete=()=>end(false);tx.onabort=()=>end(true);tx.objectStore('s').put(state,key)}catch{end(true)}}
 function boot(){let r;try{r=indexedDB.open('JHDirectorV3',1)}catch{return start()}r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onerror=()=>start();r.onsuccess=()=>{db=r.result;let z=db.transaction('s').objectStore('s').get(key);z.onsuccess=()=>{if(z.result||seed.state)return start(z.result);let prev=db.transaction('s').objectStore('s').get('jh-studio-3');prev.onsuccess=()=>{let a=prev.result;if(a){a.migrated=true;a.oldDemo=a.demo;a.demo=example();a.active=a.products.some(y=>y.id===a.active)?a.active:a.products[0].id}start(a)};prev.onerror=()=>start()};z.onerror=()=>start()}}
-function start(data){state=data||seed.state||{products:[make('巫毒带','001')],demo:example(),assets:{},user:'本机用户'};if(typeof normalizeState5==='function')normalizeState5(state);p=state.active==='sample'?state.demo:state.products.find(x=>x.id===state.active)||state.products[0];view='home';pickId=pain='';persist();render();if(typeof checkAI5==='function')checkAI5();if(state.migrated){delete state.migrated;persist();say('已从 V3 复制产品与稿件，V3 数据仍保留')}}
+function start(data){state=data||seed.state||{products:[make('巫毒带','001')],demo:example(),assets:{},user:'本机用户'};if(typeof normalizeState5==='function')normalizeState5(state);p=state.active==='sample'?state.demo:state.products.find(x=>x.id===state.active)||state.products[0];view='home';pickId=pain='';let mig=typeof migrate51==='function'?migrate51():'';persist();render();if(mig)say(mig);if(typeof checkAI5==='function')checkAI5();if(state.migrated){delete state.migrated;persist();say('已从 V3 复制产品与稿件，V3 数据仍保留')}}
 function snapshot(label){return {label,time:now(),user:state.user,nodes:clone(p.nodes),docs:clone(p.docs),name:p.name}}
 function change(label,fn){p.past.unshift(snapshot(label));p.past=p.past.slice(0,40);p.future=[];fn();persist();close(true);render();say(label)}
 function restoreStep(redo){let src=redo?p.future:p.past,dst=redo?p.past:p.future;if(!src.length||!confirm('将'+(redo?'重做':'撤销')+'「'+src[0].label+'」。编导草稿单独保存，恢复后请核对关联信息。'))return;let x=src.shift();dst.unshift(snapshot(x.label));p.nodes=x.nodes;p.docs=x.docs;p.name=x.name;persist();close(true);render();say('已恢复档案')}
@@ -890,7 +890,7 @@ function quick42(id){
  let pain=pains(t)[0],r=sourceFor(t.t,t.src,false)||pain&&sourceFor(pain.t,pain.src,false);
  let list=pain?variants43({text:pain.t,who:under(t,L[3])||'初次了解产品的人',when:under(t,L[4])||'第一次使用前',ref:r,n:pain}):[];
  let o=pain?(list.find(x=>x.angle===t.angle44)||list[C.includes(t.cat)?3:1]||list[0]):build42({n:t,label:'已存选题',r,t:t.t,kind:intent42(t.t)},C.includes(t.cat)?'compare':intent42(t.t));
- let b=t.brief||{},secsN=Number(String(b.secs??30).match(/\d+/)?.[0])||30,base=clone(o);if(b.hook)base.shots[0][2]=b.hook;if(b.claim)base.shots[1][2]=b.claim;if(b.call)base.shots[3][2]=b.call;
+ let b=t.brief||{},secsN=Number(String(b.secs??30).match(/\d+/)?.[0])||30,base=o;
  let shots=buildFull5(t,base,{secs:secsN});
  change('已生成完整稿，原选题保留',()=>{t.stage='脚本中';t.brief={platform:'抖音',secs:String(secsN),kind:'实物演示',who:o.who,when:o.when,claim:base.shots[1][2],hook:t.t,proof:base.shots[1][1],call:base.shots[3][2],...b};if(!t.lock&&!t.proof&&r)Object.assign(t,evi42(r));let s=initStudio(t);s.shots=shots;s.fields.draft=spoken44(s);s.fields.voice=spoken44(s);s.fields.manuscript=spoken44(s);s.fields.secs=secsN+' 秒';pickId=id;shotN=0;view='show'});window.scrollTo(0,0)
 }
@@ -1190,7 +1190,8 @@ function buildFull5(t,variant,opts={}){
  v=clone(v);let b=(typeof presentation==='function'?presentation(t):t?.brief)||{};
  if(v.shots){
   if(b.hook)v.shots[0][2]=b.hook;
-  if(b.claim)v.shots[1][2]=b.claim;
+  let v2=clean5(v.shots[2]?.[2]||''),claim=clean5(b.claim||'');
+  if(claim&&!(v2&&claim.includes(v2.slice(0,18))))v.shots[1][2]=claim;
   if(b.call)v.shots[3][2]=b.call;
  }
  beats=beatMap5(c,v,opts);ds=allocate5(roles,secs,beats);
@@ -1240,6 +1241,26 @@ function oneClick5(){
  if(typeof cards42!=='undefined'&&cards42.length)return createScript44(0);
  let t=getTopics().find(x=>matchesPain(x,pain)&&!p.studio[x.id]);if(t)return createScript44(null,t.id);
  say('这个痛点没有新的拍法，先从右侧已保存的选题里选一条。');
+}
+function migrate51(){
+ if(typeof p==='undefined'||!state)return '';
+ let active=p,changed=false,count=0;
+ try{
+  for(let a of state.products||[]){
+   p=a;
+   for(let t of a.nodes.filter(n=>n.k==='选题')){
+    let s=a.studio?.[t.id];if(!s?.shots?.length)continue;
+    if(t.auto51||t.alt52)continue;
+    let secs=secs5(t);if(secs!==30)continue;
+    let n=s.shots.length;if(n!==4&&n!==7)continue;
+    let rows=buildFull5(t,variant5(t)||null,{secs});if(!rows.length||rows.length===n)continue;
+    t.alt52=clone(s.shots);t.auto51=true;t.ai44=false;t.before44=null;
+    s.shots=rows;s.fields||={};s.fields.draft=spoken44(s);s.fields.voice=spoken44(s);s.fields.manuscript=spoken44(s);s.fields.secs=secs+' 秒';s.stale=false;
+    changed=true;count++;
+   }
+  }
+ }finally{p=active}
+ return changed?'已按 V5.1 重排 '+count+' 条旧生成稿，旧版保留在「回到旧版」':'';
 }
 function upgrade52(){
  let t=node(pickId),s=p.studio[pickId];if(!t||!s)return;
@@ -1585,7 +1606,7 @@ function header44(t,s,allowed){
  let b=presentation(t),painText=under(t,L[2])||'暂未归类',m=meter5(s,t);
  return `<div class="select44"><select id="chooseScript" class="grow" aria-label="切换脚本">${opt(allowed.map(x=>[x.id,x.t]),t.id)}</select><select id="setStage" aria-label="内容进度">${opt(phases4.slice(1),statusOf(t)==='待确定'?'已选定':statusOf(t))}</select></div>
  <div class="spread"><div class="ktabs">${bt('完整脚本','pane44:0',!shotView44?'on':'')+bt('逐镜拆解','pane44:1',shotView44?'on':'')}</div><div class="group">${bt('复制拍摄稿','copyScript','tiny')}${bt('复制全文','copy44:'+t.id,'primary')}</div></div>
- <div class="spread lenline"><div class="group"><span class="lenmeter">口播 ${m.chars} 字 / 建议 ${m.target} 字</span>${tag(m.label,m.tone)}<small>${s.shots.length} 镜 · 合计 ${s.shots.reduce((a,r)=>a+Number(r[0]||0),0)} 秒 · 计划 ${b.secs||'—'} 秒</small></div><div class="group">${s.shots.length>=6?tag('完整 '+s.shots.length+' 镜','ok'):tag('精简 '+s.shots.length+' 镜','amber')}${bt(s.shots.length>=6?'按当前时长重排':'升级完整版','upgrade52','tiny ghost','star')}${t.alt52?bt('回到精简版','restore52','tiny ghost'):''}</div></div>
+ <div class="spread lenline"><div class="group"><span class="lenmeter">口播 ${m.chars} 字 / 建议 ${m.target} 字</span>${tag(m.label,m.tone)}<small>${s.shots.length} 镜 · 合计 ${s.shots.reduce((a,r)=>a+Number(r[0]||0),0)} 秒 · 计划 ${b.secs||'—'} 秒</small></div><div class="group">${s.shots.length>=6?tag('完整 '+s.shots.length+' 镜','ok'):tag('精简 '+s.shots.length+' 镜','amber')}${bt(s.shots.length>=6?'按当前时长重排':'升级完整版','upgrade52','tiny ghost','star')}${t.alt52?bt('回到旧版','restore52','tiny ghost'):''}</div></div>
  ${s.shots.length<6?`<div class="note">当前还是 V4 的 ${s.shots.length} 镜精简稿。点右上「升级完整版」用当前资料重排完整稿，原稿会保留，可随时切回。</div>`:(secs5(t)===30&&s.shots.length>5?`<div class="note">这条是 V5.0 的 ${s.shots.length} 镜旧编排。30 秒现在按 5 镜完整句重排；点「按当前时长重排」，原稿会保留。</div>`:'')}
  <div id="gen44" aria-live="polite"></div>
  <div id="whole44" ${shotView44?'hidden':''}><article class="paper44">
