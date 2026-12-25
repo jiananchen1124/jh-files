@@ -2447,7 +2447,7 @@ function s62Prompt(meta,director){
 }
 function s62Bad(s){
  let t=String(s||'');if(typeof risk42==='function'&&risk42(t))return true;
- return /治疗|根治|治愈|缓解|修复|康复|止痛|消肿|促进循环|改善|有效|效果|保证|绝对|一定|必然|永远|永久|立竿见影|变轻松|轻松|无副作用|没有副作用|100%|正常反馈|不是故障|故障|正常现象|亲测|我用了|我朋友|真实案例|医生说|医生推荐|无痛/.test(t);
+ return /治疗|根治|治愈|缓解|修复|康复|止痛|消肿|促进循环|改善|有效|效果|保证|立竿见影|变轻松|轻松|无副作用|没有副作用|100%|正常反馈|不是故障|故障|正常现象|亲测|我用了|我朋友|真实案例|医生说|医生推荐|无痛/.test(t);
 }
 function s62ScriptOK(out,meta){
  if(!out||typeof out!=='object')return 'AI 返回内容为空';
@@ -2485,7 +2485,7 @@ function s62ScriptOK(out,meta){
 }
 async function s62AskScript(meta){
  let prompt=s62Prompt(meta);let schema={type:'object',properties:{thesis:{type:'string'},oldBelief:{type:'string'},newBelief:{type:'string'},why:{type:'string'},need:{type:'string'},obstacle:{type:'string'},hook:{type:'string'},shots:{type:'array',minItems:s62TopicCount(Number(meta.secs)),maxItems:s62TopicCount(Number(meta.secs)),items:{type:'object',properties:{start:{type:'number'},end:{type:'number'},role:{type:'string'},action:{type:'string'},voice:{type:'string'},subtitle:{type:'string'},setup:{type:'string'},note:{type:'string'}},required:['start','end','role','action','voice','subtitle','setup','note'],additionalProperties:false}}},required:['thesis','oldBelief','newBelief','why','need','obstacle','hook','shots'],additionalProperties:false};
- let out=await s62Chat(prompt,schema,4200,s62System());let bad=s62ScriptOK(out,meta);if(bad)throw Error(bad);return out;
+ let out=await s62Chat(prompt,schema,4200,s62System());window.s62LastOut=out;let bad=s62ScriptOK(out,meta);if(bad)throw Error(bad);return out;
 }
 async function s62Generate(draft){
  let st=s62Store();if(st.draft!==draft)return;let wasOk=draft.status==='ok'&&draft.shots?.length;let prev=clone(draft.shots||[]);draft.status='pending';draft.error='';persist();render();
