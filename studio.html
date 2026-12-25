@@ -156,7 +156,7 @@ function go(x){if(!x)return;if(['func','compare'].includes(x))x='home';if(x==='n
  if(isOld()){let old=selectedTopic;unframe();selectedTopic=old;if(node(old))pickId=old}
  if(x==='show'&&!isOld()&&view!=='show')shotView44=false;if(x==='show'&&typeof s62UI!=='undefined')s62UI.read=null;view=x;document.body.classList.remove('menu');close(true);render();window.scrollTo(0,0)}
 function switchTo(id){let next=id==='sample'?state.demo:state.products.find(x=>x.id===id);if(!next)return;if(id==='sample'&&p.id!=='sample')state.prev=p.id;let dest=phase();unframe();p=next;focus=pain=pickId=editPin=reverseChild='';topicScope=stageFilter='全部';shotN=0;shotView44=false;resetMap();persist();go(dest)}
-function help(){modal('工作台使用说明',`<h3>01　产品</h3><p>选左侧产品，在一页核对产品资料、九维功能、用户反馈、竞品与附件。直接在产品页粘贴自然段、参数表或带标签的文字，系统用本机规则自动归类。确认后归档，未识别部分可手动指定字段或保留原文。未勾选和空白字段保留原值。</p><h3>02　拆解</h3><p>AI 拆解每次生成一条从功能到使用场景的思路；不满意可点「再拆一条」，确认后才加入导图。点导图里的结论，查看摘自哪几句原文，修改后可直接去选题。</p><h3>03　选题</h3><p>选一个痛点，点「生成完整稿」。默认按目标时长生成 4–12 镜，AI 只在需要时点，不会卡住生成。每个痛点仍有 12 种拍法，可先看完整稿预览再选。</p><h3>04　脚本</h3><p>先看全文，再看逐镜拆解。每镜带角色、景别/机位/道具、拍摄/剪辑注意；旧稿可升级为完整版。AI 只写你点的字段，正文不自动等待模型；每镜可点「AI 补全本镜」单独生成。</p><h3>05　脚本库</h3><p>按产品和痛点找回旧稿、复制全文，或继续做同一痛点。</p><div class="note">数据自动保存在本机浏览器。备份包含原始资料和历史，不要对外转发。可恢复 V3、V4 或 V5 的 JSON。每个痛点有 12 种策划拍法，每组 4 条。完整稿默认用规则和产品九维事实生成，不等待 AI；AI 再想和精写仅连接本机的中文模型服务。所有内容仍须按原文核实。</div>`,bt('查看演示','sample')+bt('知道了','close','primary'))}
+function help(){modal('使用说明',`<h3>产品 / 拆解</h3><p>产品录入资料和九维；拆解看关联。两页这轮暂不改。</p><h3>选题</h3><p>按痛点、场景或人群选一个具体值。没有合适的点“AI 补选项”，先看审核卡：可直接用于本次、编辑，或加入产品。选定值后 AI 给 3 条选题，选一条。</p><h3>脚本</h3><p>确认选题时选 30/45/60 秒，默认 30；AI 自动生成整稿和逐镜分镜。分镜标时间、画面、口播、字幕、景别/机位/道具、拍摄注意；导演卡只读常显。可逐镜或全文编辑；底部是重新生成和保存到脚本库。</p><h3>脚本库</h3><p>每次保存新增一条，不覆盖旧记录；旧稿保留在旧稿分组。</p>`,bt('知道了','close','primary'))}
 function setSlot(k,val){
  let d=slotDoc(k);if(val===readSlot(k))return;
  if(!d){d={id:uid(),type:'人工整理',slot:k,title:k,text:''};p.docs.push(d)}
@@ -2450,7 +2450,12 @@ async function s62AskScript(meta){
 async function s62Generate(draft){
  let st=s62Store();if(st.draft!==draft)return;let wasOk=draft.status==='ok'&&draft.shots?.length;let prev=clone(draft.shots||[]);draft.status='pending';draft.error='';persist();render();
  try{
-  let out=await s62AskScript(draft);if(st.draft!==draft)return;
+  let out=null,lastErr=null;
+  for(let k=0;k<3;k++){
+   try{out=await s62AskScript(draft);break}catch(e){lastErr=e;if(st.draft!==draft)return}
+  }
+  if(!out)throw(lastErr||Error('生成失败'));
+  if(st.draft!==draft)return;
   draft.director={thesis:out.thesis,oldBelief:out.oldBelief,newBelief:out.newBelief,why:out.why,need:out.need,obstacle:out.obstacle,hook:out.hook};draft.shots=out.shots;draft.status='ok';draft.error='';draft.editedAt=now();
   let tn=node(draft.topicId);if(tn){tn.brief=tn.brief||{};tn.brief.claim=out.thesis;tn.brief.hook=out.hook}
   persist();render();say('DeepSeek 全稿已生成');
