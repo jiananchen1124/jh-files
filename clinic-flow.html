@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>健衡康复门诊连锁流程图 · V1 待确认</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eae8e1;color:#27251f;font:16px/1.6 "Microsoft YaHei","PingFang SC",sans-serif}main{margin:auto;max-width:1480px;padding:14px 20px 30px}nav{display:flex;align-items:center;gap:9px;margin-bottom:12px}nav b{margin-right:auto;font-size:14px}button{border:1px solid #d5d1c7;border-radius:9px;background:white;color:inherit;font:inherit;font-size:14px;font-weight:bold;padding:8px 15px;cursor:pointer}button:hover{border-color:#9a6b00}button.gold{background:#f2b632;border-color:#f2b632}svg{display:block;width:100%;height:auto;box-shadow:0 4px 24px #27251f10;border-radius:13px}#phone,#switch{display:none}#notice{position:fixed;bottom:4vh;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:10px;background:#27251f;color:white}
+@media screen and (max-width:1000px){main{padding:10px}nav{flex-wrap:wrap;gap:6px}nav b{display:none}button{flex:1;font-size:13px;padding:8px 3px;white-space:nowrap}#switch{display:block}#print{display:none}#phone{display:block}#sheet{display:none}.wide #phone{display:none}.wide #sheet{display:block;overflow:auto}.wide svg{min-width:1120px}article{background:white;border-radius:13px;padding:16px;margin-bottom:14px;position:relative}article:not(:last-child):after{content:"↓";position:absolute;bottom:-21px;left:49%;font-weight:bold;color:#966700}article.hq{background:#27251f;color:white}article.hq b{color:#ffcb55}h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:-.5px}h2{font-size:17px}h3{font-size:16px;margin-top:10px}p{font-size:15px}small{color:#665f52}article span{font-size:14px;color:#685a3d}article h2{margin:9px 0 4px}em{font-style:normal;background:#f2b632;padding:2px 7px;border-radius:5px;margin-right:8px}.focus{background:#fff3d1}footer{font-size:14px;color:#605a4e}}
+@page{size:A4 landscape;margin:6mm}@media print{body,main{background:white;margin:0;padding:0}nav,#phone,#notice{display:none!important}svg{width:100%;max-height:196mm;box-shadow:none;border-radius:0}}
+</style></head><body><main>
+<nav><b>健衡　/　经营　/　康复门诊连锁</b><button id="switch">查看全图</button><button id="copy">复制直链</button><button id="print" onclick="window.print()">打印一页</button><button class="gold" id="save">保存图片</button></nav>
+<div id="sheet"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1100" width="1440" height="1100" role="img" aria-label="健衡康复门诊连锁从引流到交付的集团与门店协作图" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#956510"/></marker></defs>
+</svg></div><div id="phone"></div><div id="notice" hidden></div></main>
+<script>
+const stages=[
+['咨询预约','我从哪儿找到你们？','门店运营　统一接待','登记来源和意向，确认门店、时间及联系人。','三类客源汇入门店','集团按区域分配咨询，门店做同城引流。','康复师 IP 和转介绍记来源，可点名预约。'],
+['初诊评估','我能在这里做康复吗？','执业医师　初诊并确定医疗方案','L2 组织功能评估，和客户确认目标与基线。','L2｜门店技术负责人','讲清服务内容、预计费用和复评节点。','不适合本店处理时，由医师建议转诊。'],
+['当面交接','以后有问题我找谁？','L2 → L3 或获授权的 L4','当面介绍一位主责康复师，约定联系渠道。','门店运营｜第二联系人','综合客户意愿、专项匹配和排班来分配。','主责休假或更换时，门店安排交接。'],
+['到店交付','今天做什么，谁来做？','主责康复师　开场、协调、收尾','先核对状态，按方案安排必要项目并汇总反馈。','L3 带教与专项交付 · L4 按授权执行','L5 在监督下协助。各专项向主责反馈结果。','门店按实际项目统一结算，客户看明细。'],
+['离店跟进','回家后还有人管吗？','主责康复师　主动联系','当天发小结，次日问反应，第 3 天按需跟进。','运营提醒预约，未到店由主责联系','按计划再次到店，回到 04。到期进入 06。','出现异常立即联系医师，不等下一次复评。'],
+['阶段复评','进步了吗，还要继续吗？','L2 组织复评，医师判断是否调整方案','主责汇总记录，对照初始目标，和客户确认进展。','三种去向','继续 → 04 交付　　需调整 → 02 医师复诊','达到目标 → 07 结案，交代后续安排。'],
+['结案回访','以后有需要还能找谁？','主责康复师　对比前后变化，给出建议','经客户同意，结案后第 30 天回访近况。','门店保留服务入口，集团复盘共性问题','新需求或转介绍回到 01，重新确认需求。','集团用汇总反馈改进选题、培训和标准。']
+];
+const hq=[['品牌与流量','品牌 IP、科普选题、区域投放','按城市把咨询交给门店'],['L1｜集团首席专家','制定评估与交付标准，培训认证','为门店 L2 提供疑难技术支持'],['门店运营支持','培训康复师做个人 IP，提供随访工具','门店反馈共性问题，集团更新标准']];
+const foot='回访时间为试行建议。可在第 3–5 次服务或满 1–2 周时提醒复评，实际复评及复诊由医师结合病情安排。';
+const rule='L1–L5 为内部职级。医疗诊断及医疗方案由相应执业医师负责。L2 可申请内部合伙开店，另需满足开店与执业条件。';
+const $=id=>document.getElementById(id),svg=document.querySelector('svg'),ink='#27251f',gold='#f2b632',dim='#59564d',ochre='#875b06',paper='#f8f7f3',edge='#e6e2d8';
+let s='';
+function box(x,y,w,h,fill,r=12,stroke='none'){s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>'}
+function txt(x,y,t,size=18,weight=400,c=ink,a='start'){s+='<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" font-weight="'+weight+'" text-anchor="'+a+'">'+t+'</text>'}
+function line(d,col='#956510',arrow=true,dash=false){s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2" '+(arrow?'marker-end="url(#arr)" ':'')+(dash?'stroke-dasharray="6 5"':'')+'/>'}
+box(0,0,1440,1100,paper,0);box(36,31,9,43,gold,3);txt(62,65,'健衡康复门诊连锁流程图',37,700);txt(542,62,'从首次咨询到结案回访，谁接手、谁跟进、谁复评',20,400,dim);
+box(1223,34,182,38,'#fff0c0',19);txt(1314,60,'V1   ·   待确认',18,700,ochre,'middle');
+box(36,99,1368,134,ink,16);txt(64,151,'集团',28,700,gold);txt(64,188,'支持各店',17,400,'#e8e5da');
+hq.forEach(([a,b,c],i)=>{let x=[211,597,1014][i];line('M'+(x-31)+' 122v88','#5b574e',false);txt(x,140,a,22,700,gold);txt(x,175,b,18,400,'white');txt(x,204,c,18,400,'#dfdace')});
+line('M366 234V256');line('M765 234V256');line('M1174 234V256');
+txt(40,282,'门店',26,700);txt(129,281,'客户旅程',19,700,dim);txt(383,281,'主责与交接',20,700);txt(925,281,'协作岗位与下一步',20,700);txt(1397,281,'按 01 → 07 阅读',16,400,dim,'end');
+stages.forEach(([a,b,c,d,e,f,g],i)=>{let y=300+102*i,hilite=i===2||i===5;
+box(36,y,1368,89,'white',12,edge);box(348,y,546,89,hilite?'#ffe59c':'#fff3d1',11);
+box(52,y+13,51,30,hilite?gold:ink,8);txt(77,y+35,'0'+(i+1),18,700,hilite?ink:'white','middle');txt(117,y+36,a,23,700);txt(54,y+69,b,18,400,dim);
+txt(375,y+35,c,22,700);txt(375,y+68,d,18,400,dim);
+txt(924,y+27,e,19,700,ochre);txt(924,y+53,f,17,400,dim);txt(924,y+76,g,17,400,i===4?'#9d3b20':dim);
+if(i<6)line('M611 '+(y+89)+'v11');
+});
+line('M348 852H325Q312 852 312 839V665Q312 650 326 650H346','#956510',true,true);
+box(297,710,30,69,paper,7);txt(312,736,'继',16,700,ochre,'middle');txt(312,759,'续',16,700,ochre,'middle');
+line('M1404 852H1414Q1424 852 1424 840V460Q1424 449 1414 449H1406','#956510',true,true);
+box(1409,602,29,97,paper,6);[...'医师复诊'].forEach((v,i)=>txt(1423,622+22*i,v,15,700,ochre,'middle'));
+txt(39,1040,foot,17,400,dim);txt(39,1071,rule,17,400,dim);
+svg.insertAdjacentHTML('beforeend',s);
+$('phone').innerHTML='<article class="hq"><h1>健衡康复门诊连锁流程图</h1>V1 · 待确认　/　集团支持门店'+hq.map(([a,b,c])=>'<h3><b>'+a+'</b></h3><p>'+b+'，'+c+'。</p>').join('')+'</article>'+stages.map(([a,b,c,d,e,f,g],i)=>'<article class="'+([2,5].includes(i)?'focus':'')+'"><em>0'+(i+1)+'</em><b>门店 · '+a+'</b>　<span>'+b+'</span><h2>'+c+'</h2><p>'+d+'</p><h3>'+e+'</h3><p>'+f+'<br>'+g+'</p></article>').join('')+'<footer>'+foot+'<br>'+rule+'</footer>';
+$('switch').onclick=()=>{$('switch').textContent=document.querySelector('main').classList.toggle('wide')?'分步阅读':'查看全图'};
+const url='https://jiananchen1124.github.io/jh-files/clinic-flow.html';
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('notice').textContent='已复制本图直链';$('notice').hidden=false;setTimeout(()=>$('notice').hidden=true,1700)}catch{prompt('复制本图直链',url)}};
+$('save').onclick=()=>{let img=new Image(),src=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));img.onload=()=>{let cv=document.createElement('canvas');cv.width=2880;cv.height=2200;cv.getContext('2d').drawImage(img,0,0,2880,2200);URL.revokeObjectURL(src);cv.toBlob(blob=>{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='健衡康复门诊连锁流程图-V1.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)})};img.src=src};
+</script></body></html>
